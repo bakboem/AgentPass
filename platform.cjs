@@ -44,11 +44,11 @@ function claudePath(dir){
 function owned(file,stat,privateFile=false){
   if(!windows)return stat.uid===process.getuid()&&(!privateFile||!(stat.mode&0o077));
   const script=`$file=${readInput}
-    $acl=Get-Acl -LiteralPath $file
+    $acl=if([IO.Directory]::Exists($file)){[IO.Directory]::GetAccessControl($file)}else{[IO.File]::GetAccessControl($file)}
     $me=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-    if($acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $me){exit 1}
+    if($acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $me){throw 'Unexpected file owner'}
     ${privateFile?`foreach($rule in $acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier])){
-      if($rule.AccessControlType -eq 'Allow' -and $rule.IdentityReference.Value -notin @($me,'S-1-5-18','S-1-5-32-544','S-1-3-0')){exit 1}
+      if($rule.AccessControlType -eq 'Allow' -and $rule.IdentityReference.Value -notin @($me,'S-1-5-18','S-1-5-32-544','S-1-3-0')){throw 'Unexpected ledger ACL'}
     }`:''}`;
   try{
     execFileSync(powershell,[...flags,prefix+script],{input:Buffer.from(file).toString('base64'),windowsHide:true,timeout:5000});
