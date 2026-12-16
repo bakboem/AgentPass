@@ -26,7 +26,16 @@
       default:return item.eligible?'移除用户级目录允许规则，影响所有项目。':'请在客户端核对';
     }
   }
-  let items=[],phase='list',warning='',generation=0;
+  let items=[],phase='list',warning=()=>'',generation=0;
+  const locale=$('recoveryLanguage');
+  const sources={'Claude Settings':'Claude 用户设置','Claude Project':'Claude 项目设置',
+    'Claude App':'Claude 桌面端','Antigravity App':'Antigravity 桌面端','Antigravity CLI':'Antigravity 命令行'};
+  document.addEventListener('agentpass-language',()=>{
+    if(!dialog.open||!['list','review'].includes(phase))return;
+    const top=list.scrollTop;
+    render();
+    list.scrollTop=top;
+  });
   const key=item=>(item.app?'app:':'dir:')+item.id;
   const matches=item=>included(item)&&(!agent.value||agent.value===item.agent)&&item.root.toLowerCase().includes(search.value.trim().toLowerCase());
   const chosen=()=>items.filter(item=>selected.has(key(item)));
@@ -50,7 +59,7 @@
     const detail=node('div','');
     const title=node('div','','row');
     const provider=item.source||(item.app?'Antigravity App':userName(item.agent));
-    title.append(node('b',provider),node('small',item.native?translate('原生配置'):(item.app?translate('App · 项目配置'):levelNames[item.level])+' · '+item.found+'/'+item.expected));
+    title.append(node('b',translate(sources[provider]||provider)),node('small',item.native?translate('原生配置'):(item.app?translate('App · 项目配置'):levelNames[item.level])+' · '+item.found+'/'+item.expected));
     if(!item.eligible)title.append(node('span',translate(item.state||'请在客户端核对'),'pill inactive'));
     if(item.restricted)title.append(node('span',translate('可能解除限制'),'pill unknown'));
     if(item.location&&item.location!=='present')title.append(node('span',translate(item.location==='missing'?'目录不存在':'目录状态未知'),'pill unknown'));
@@ -67,13 +76,15 @@
   }
   function render(){
     const editing=phase==='list';
+    locale.disabled=false;
+    toggle.textContent=translate(audit?'仅看托管记录':'全局权限审计');
     $('auditBar').hidden=!editing;
     $('recoveryTools').hidden=!editing;back.hidden=editing;
     const view=editing?items.filter(matches):chosen();
     $('recoveryCount').textContent=view.length;
     next.textContent=translate(editing?'核对所选项':'确认回收');
     next.classList.toggle('recoveryDanger',!editing);
-    notice.textContent=editing?warning:[translate('回收前在 ~/.agentpass 保存规则备份。'),translate('请逐项核对系统弹窗。取消或出错会停止后续操作，已完成的回收会保留。'),
+    notice.textContent=editing?warning():[translate('回收前在 ~/.agentpass 保存规则备份。'),translate('请逐项核对系统弹窗。取消或出错会停止后续操作，已完成的回收会保留。'),
       view.some(item=>item.restricted)?translate('回收会移除所选记录中的禁止、询问或沙箱限制，或恢复旧审批模式。请核对风险。'):''].join(' ');
     list.replaceChildren();
     for(const item of view)card(item,editing);
@@ -83,7 +94,7 @@
   async function load(){
     const current=++generation;
     $('auditBar').hidden=true;
-    toggle.textContent=translate(audit?'仅看托管记录':'全局权限审计');
+    locale.disabled=true;
     filter.hidden=!audit;
     $('recoveryIntro').hidden=audit;
     phase='loading';items=[];selected.clear();list.replaceChildren();
@@ -94,9 +105,11 @@
       const data=await query();
       if(current!==generation)return;
       items=data.items.sort((a,b)=>a.root.localeCompare(b.root)||a.agent.localeCompare(b.agent));
-      warning=data.appUnavailable?translate('无法核对全部 Antigravity App 记录，请在 App 中检查。'):'';
-      if(data.errors?.length)warning+=' '+translate('部分来源无法读取')+' · '+data.errors.join(', ');
-      if(audit&&!items.length)warning+=' '+translate('未发现记录不代表无法访问。');
+      warning=()=>[
+        data.appUnavailable&&translate('无法核对全部 Antigravity App 记录，请在 App 中检查。'),
+        data.errors?.length&&translate('部分来源无法读取')+' · '+data.errors.join(', '),
+        audit&&!items.length&&translate('未发现记录不代表无法访问。')
+      ].filter(Boolean).join(' ');
       phase='list';render();
     }catch(e){
       if(current!==generation)return;
@@ -108,7 +121,7 @@
     next.textContent=translate('重新核对');next.classList.remove('recoveryDanger');
   }
   async function revoke(){
-    phase='running';next.disabled=close.disabled=back.hidden=true;
+    phase='running';locale.disabled=next.disabled=close.disabled=back.hidden=true;
     const queue=chosen(),completed=[];
     list.replaceChildren();
     const results=queue.map(item=>{

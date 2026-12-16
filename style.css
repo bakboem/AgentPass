@@ -343,7 +343,9 @@ dialog h2{font-size:19px}
 @media(max-width:800px){.heading{flex-wrap:wrap}.row{gap:8px}}
 @media(max-width:370px){#connection{display:none}.machineGroup .icon{width:22px;height:22px}.machineGroup .row{font-size:12px}.machineGroup{padding-inline:7px 22px}.machineGroup .glyph{right:5px}}
 #ruleChoices > b{display:block;margin-top:12px}
-#language{min-width:46px;color:var(--accent);font-weight:600}
+select.locale{height:36px;padding:0 7px;color:var(--accent);font-size:13px;font-weight:600}
+@media(max-width:480px){select.locale{font-size:12px;padding:0 3px}#recoveryDialog>.row:first-child{flex-wrap:wrap}nav button{padding-inline:6px}}
+@media(max-width:370px){nav strong .logo{display:none}}
 html[lang=en] .groupHead{flex-wrap:wrap}
 html[lang=en] .groupHead label{min-width:125px}
 @media(max-width:760px){html[lang=en] .navLabel{display:none}}
@@ -380,3 +382,8 @@ html[lang=en] .groupHead label{min-width:125px}
 .auditHelp{color:#435277}
 #recoveryDialog[open]{max-height:92dvh}
 @media(max-width:560px){#auditInfo{display:none}#recoveryDialog[open]{gap:8px}#recoveryIntro,#recoveryNotice{font-size:12px}#recoveryTools select{max-width:48%;font-size:12px}#recoveryTools{gap:5px}}
+.state>span:first-child{white-space:nowrap}
+@media(min-width:841px) and (max-width:1120px){
+ html[lang=zh-CN] .state{flex-direction:column;align-items:start;gap:2px}
+ html[lang=zh-CN] .state .absent{white-space:nowrap}
+}

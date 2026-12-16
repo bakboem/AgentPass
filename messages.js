@@ -1,6 +1,13 @@
 'use strict';
 // Translate display strings only. Paths, identifiers and policy values stay intact.
 const english = {
+  "界面语言": "Interface language",
+  "命令行": "CLI",
+  "Claude 用户设置": "Claude Settings",
+  "Claude 项目设置": "Claude Project",
+  "Claude 桌面端": "Claude App",
+  "Antigravity 桌面端": "Antigravity App",
+  "Antigravity 命令行": "Antigravity CLI",
   "全局权限审计": "Global audit",
   "仅看托管记录": "Managed only",
   "权限筛选": "Filter permissions",

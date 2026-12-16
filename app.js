@@ -182,7 +182,7 @@ function machineStatus(all){
     const states=node('span','','states');
     for(const kind of ['桌面端','CLI']){
       const clients=all.filter(v=>v.agent===agent&&v.kind===kind);
-      const label=kind==='桌面端'?'App':'CLI';
+      const label=translate(kind==='桌面端'?'桌面端':'命令行');
       const status=clients.length?translate('在线'):kind==='CLI'?(cli.installed.includes(agent)?translate('已安装 · 未运行'):translate('未找到命令')):translate('未检测到');
       const field=node('span','','state');
       const value=node('span',status,clients.length?'liveDot':'absent');
@@ -557,7 +557,7 @@ function clientBadges(container,agent,mode,all){
     const matched=local.filter(r=>r.kind===kind);
     const running=all.some(r=>r.agent===agent&&r.kind===kind);
     const label=matched.length?translate('在线 · 权限待核实'):running?translate('在线 · 未匹配此目录'):translate('未检测到进程');
-    container.append(node('span',name+' '+label,matched.length?'pill unknown':'pill inactive'));
+    container.append(node('span',translate(kind==='桌面端'?'桌面端':'命令行')+' '+label,matched.length?'pill unknown':'pill inactive'));
     if(kind==='桌面端'&&matched.some(r=>r.runtime.sessions.some(s=>s.bridge)))
       container.append(node('span',translate('远程桥接 · 云端权限未知'),'pill bridge'));
   }
@@ -974,16 +974,35 @@ async function refresh(){
     $('summary').textContent=translate('无法获取实时状态');$('connection').textContent=translate('扫描失败');$('connection').className='';
   }
 }
-$('language').onclick=()=>{
-  language=language==='en'?'zh-CN':'en';
+function changeLanguage(value,persist=true){
+  if(!['zh-CN','en'].includes(value)||language===value)return;
+  language=value;
   renderLanguage();
   localizeLabels();
   $('toast').hidden=true;
-  try{localStorage.setItem('agentpass.language',language);}
+  if(persist)try{localStorage.setItem('agentpass.language',language);}
   catch{toast(translate('当前浏览器无法保存偏好'));}
   previous='';
+  document.dispatchEvent(new Event('agentpass-language'));
   refresh();
-};
+}
+for(const control of document.querySelectorAll('select.locale')){
+  control.onchange=()=>changeLanguage(control.value);
+}
+// Defer changes from other tabs while reviewing a system prompt.
+let pendingLocale;
+window.addEventListener('storage',event=>{
+  if(event.key!=='agentpass.language')return;
+  const value=event.newValue||'en';
+  if(document.querySelector('dialog[open]')&&!($('recoveryDialog').open&&!$('recoveryLanguage').disabled))pendingLocale=value;
+  else changeLanguage(value,false);
+});
+document.addEventListener('close',()=>{
+  if(pendingLocale&&!document.querySelector('dialog[open]')){
+    changeLanguage(pendingLocale,false);
+    pendingLocale=null;
+  }
+},true);
 $('refresh').onclick=refresh;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
 window.addEventListener('focus',()=>{if(!document.hidden)refresh();});

@@ -126,7 +126,10 @@ test('按目录隔离授权记录和 CLI 检查目标，保留离线目录的调
 test('console serves local branding and language resources before app initialization',async t=>{
   const {base}=await setup(t);
   const html=await (await fetch(base)).text();
-  assert.match(html,/id="language"/);
+  for(const id of ['language','recoveryLanguage']){
+    const menu=html.match(new RegExp('<select id="'+id+'"[^>]*>(.*?)</select>'))?.[1];
+    assert.match(menu,/value="en"[^>]*>English<.*value="zh-CN"[^>]*>中文</);
+  }
   assert.match(html,/src="i18n.js"[\s\S]*src="app.js"/);
   for(const resource of ['assets/agentpass-shield.svg','messages.js','i18n.js','icons/agy.png','icons/claude.png','icons/codex.png']){
     const response=await fetch(base+'/'+resource);

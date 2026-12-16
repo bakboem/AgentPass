@@ -18,7 +18,7 @@ cd AgentPass
 node server.cjs
 ```
 
-Open the [local dashboard](http://127.0.0.1:4318/). English is the default. Select **中文** in the top right to switch to Simplified Chinese. Your browser remembers the choice. Set `PORT` to use another port. Press `Ctrl+C` to stop the server.
+Open the [local dashboard](http://127.0.0.1:4318/). English is the default. Choose **中文** from the language menu in the header or the revocation dialog. Your browser remembers the choice. Set `PORT` to use another port. Press `Ctrl+C` to stop the server.
 
 ## Shared agent skill
 

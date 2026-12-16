@@ -18,7 +18,7 @@
 </svg>
 <header><nav><strong><img class="logo" width="34" height="36" src="assets/agentpass-shield.svg" alt="">AgentPass</strong><span class="navLabel">权限管理</span><span class="spacer"></span><small id="connection">连接中</small>
 <button id="recoveryOpen" aria-label="权限回收"><svg class="glyph"><use href="#i-check"/></svg><span>权限回收</span></button>
-<button id="language" type="button">EN</button>
+<select id="language" class="locale" aria-label="界面语言"><option value="en" lang="en">English</option><option value="zh-CN" lang="zh-CN">中文</option></select>
 <button id="refresh" aria-label="刷新"><svg class="glyph"><use href="#i-refresh"/></svg><span>刷新</span></button>
 <button id="settingsOpen" aria-label="设置"><svg class="glyph"><use href="#i-gear"/></svg><span>设置</span></button></nav></header>
 <main>
@@ -44,7 +44,7 @@
 <p id="scopeInfo" role="status"></p>
 </main>
 <dialog id="recoveryDialog" aria-labelledby="recoveryTitle">
-<div class="row"><h2 id="recoveryTitle">权限回收</h2><span class="badge" id="recoveryCount"></span><span class="spacer"></span><button id="recoveryClose">关闭</button></div>
+<div class="row"><h2 id="recoveryTitle">权限回收</h2><span class="badge" id="recoveryCount"></span><span class="spacer"></span><select id="recoveryLanguage" class="locale" aria-label="界面语言"><option value="en" lang="en">English</option><option value="zh-CN" lang="zh-CN">中文</option></select><button id="recoveryClose">关闭</button></div>
 <div class="row" id="auditBar"><button id="auditToggle">全局权限审计</button><small id="auditInfo">只读扫描本机已知配置和历史线程目录。线程更新时间不代表最后访问时间。</small></div>
 <p id="recoveryIntro">仅撤销 AgentPass 管理的规则。父目录、全局设置、App 信任和已有线程仍可能保留访问权限。</p>
 <div id="recoveryTools">

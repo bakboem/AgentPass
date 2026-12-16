@@ -31,10 +31,6 @@ for(const el of document.querySelectorAll('[aria-label],[placeholder]')){
 function renderLanguage(){
   document.documentElement.lang=language;
   for(const update of staticLabels)update();
-  const toggle=document.getElementById('language');
-  toggle.textContent=language==='en'?'中文':'EN';
-  toggle.lang=language==='en'?'zh-CN':'en';
-  toggle.title=language==='en'?'切换到简体中文':'Switch to English';
-  toggle.setAttribute('aria-label',toggle.title);
+  for(const control of document.querySelectorAll('select.locale'))control.value=language;
 }
 renderLanguage();
