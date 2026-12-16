@@ -1,12 +1,23 @@
 <p align="center"><img src="assets/agentpass-shield.svg" width="88" alt="AgentPass"></p>
 <h1 align="center">AgentPass</h1>
-<p align="center"><strong>Manage Claude Code, Codex and Antigravity permissions by project folder on macOS and Windows.</strong></p>
+<p align="center"><strong>Find old folder grants across Claude Code, Codex and Antigravity. Revoke them in batches.</strong></p>
 <p align="center"><b>English</b>　·　<a href="README.zh-CN.md">简体中文</a></p>
-<p align="center"><a href="#quick-start">Quick start</a>　·　<a href="#configure-access">Configure access</a>　·　<a href="#local-data-and-security">Security</a>　·　<a href="LICENSE">MIT</a></p>
+<p align="center"><a href="#global-audit-and-revocation">Global audit and revocation</a>　·　<a href="#quick-start">Quick start</a>　·　<a href="#configure-access">Configure access</a>　·　<a href="#local-data-and-security">Security</a>　·　<a href="LICENSE">MIT</a></p>
 
-![AgentPass dashboard with project names and paths redacted](assets/dashboard-en.png)
+## Global audit and revocation
 
-*Live dashboard capture with folder names and local paths redacted. App and CLI activity appear separately. Open a folder to inspect its rules.*
+Deleted a project folder? Its trust record may still be there. Open **Revoke access → Global audit** to check AgentPass rules alongside native client records, including grants that predate AgentPass.
+
+<p align="center"><img src="assets/audit-en.png" width="760" alt="Global audit filtered to missing folders, with eligible entries selected and others marked for review in the client. Paths redacted."></p>
+
+*Live capture with paths redacted. The missing folder filter found seven records, three eligible for selection. Multiple clients can have records for the same folder.*
+
+1. **Find old grants.** Filter by path, provider, missing folders or parent coverage. Look for folders with no observed thread updates in 30, 60 or 90 days. Unknown activity has its own filter.
+2. **Review the batch.** Revoke managed rules, remove explicit folder allows from Claude user settings or Antigravity CLI, or withdraw supported Codex project trust. Follow the instructions on entries marked **Review in client**.
+3. **Confirm each change.** AgentPass backs up the relevant rules or trust values to `~/.agentpass/revoked-*.json` for manual recovery. Canceling or encountering an error stops the batch and preserves completed changes.
+
+> [!IMPORTANT]
+> The read-only scan covers known settings and thread metadata, including archived Codex threads. It never triggers automatic cleanup. History alone does not prove current access. Setting Codex trust to `untrusted` can disable project restrictions. Removing deny or ask rules can also increase access. Check parent folders, global settings and App trust, then verify in a new thread.
 
 ## Quick start
 
@@ -40,6 +51,10 @@ Use a standard user account, Windows PowerShell 5.1 and a local project under yo
 
 ## Configure access
 
+![AgentPass dashboard with project names and paths redacted](assets/dashboard-en.png)
+
+*Live dashboard capture with folder names and local paths redacted. App and CLI activity appear separately. Open a folder to inspect its rules.*
+
 1. **Choose a folder** and verify the project root. AgentPass matches sessions by exact folder and refreshes every five seconds.
 2. **Add an agent** and choose a client and preset. Adjust individual command rules and expand the preview to inspect files and changes.
 3. **Review and confirm** the paths and rules in the system prompt. You can edit or revoke AgentPass rules from the project view later.
@@ -54,15 +69,6 @@ Use a standard user account, Windows PowerShell 5.1 and a local project under yo
 
 > [!IMPORTANT]
 > **Settings saved** means AgentPass found the rules on disk. Check the actual thread to see what loaded. Approval prompts also depend on the client, review mode and organization policies.
-
-## Revoke access
-
-Open **Revoke access** to review managed projects, including offline ones. Filter by path or provider, select one or more entries, and review the impact. Each change requires system confirmation. Canceling or encountering an error stops the batch and preserves completed changes.
-
-Choose **Global audit** to include native trust and permission records. Filter for missing folders, parent coverage, unknown activity, or no observed thread updates for 30, 60 or 90 days. The scan reads known local settings and thread metadata, including archived Codex threads. History alone does not establish permission. Results are partial and never trigger automatic cleanup.
-
-After confirmation, the audit can remove exact Claude user or Antigravity CLI folder allows and change supported Codex project trust entries to `untrusted`. This can disable project restrictions and does not block file access. Other records include instructions for review in the client. The center saves removed rules or previous trust settings in `~/.agentpass/revoked-*.json` for manual recovery.
-Removing an ask, deny or sandbox rule can **increase access**. Check parent folders, global settings and App trust separately. Existing threads may retain previous permissions. For Codex, verify in a new thread.
 
 ## Local data and security
 
