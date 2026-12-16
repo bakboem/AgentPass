@@ -45,8 +45,10 @@ function owned(file,stat,privateFile=false){
   if(!windows)return stat.uid===process.getuid()&&(!privateFile||!(stat.mode&0o077));
   const script=`$file=${readInput}
     $acl=if([IO.Directory]::Exists($file)){[IO.Directory]::GetAccessControl($file)}else{[IO.File]::GetAccessControl($file)}
-    $me=[Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-    if($acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $me){throw 'Unexpected file owner'}
+    $identity=[Security.Principal.WindowsIdentity]::GetCurrent()
+    $me=$identity.User.Value
+    # Elevated tokens can create files owned by their default owner group.
+    if($acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -notin @($me,$identity.Owner.Value)){throw 'Unexpected file owner'}
     ${privateFile?`foreach($rule in $acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier])){
       if($rule.AccessControlType -eq 'Allow' -and $rule.IdentityReference.Value -notin @($me,'S-1-5-18','S-1-5-32-544','S-1-3-0')){throw 'Unexpected ledger ACL'}
     }`:''}`;
@@ -54,6 +56,19 @@ function owned(file,stat,privateFile=false){
     execFileSync(powershell,[...flags,prefix+script],{input:Buffer.from(file).toString('base64'),windowsHide:true,timeout:5000});
     return true;
   }catch{return false;}
+}
+function createLedger(dir){
+  if(!windows)return fs.mkdirSync(dir,{mode:0o700});
+  // Specify a private DACL at creation. Never change ACLs on an existing directory.
+  const script=`$dir=${readInput}
+    $me=[Security.Principal.WindowsIdentity]::GetCurrent().User
+    $acl=New-Object Security.AccessControl.DirectorySecurity
+    $acl.SetOwner($me)
+    $acl.SetAccessRuleProtection($true,$false)
+    $rule=[Security.AccessControl.FileSystemAccessRule]::new($me,'FullControl','ContainerInherit,ObjectInherit','None','Allow')
+    $acl.AddAccessRule($rule)
+    [void][IO.Directory]::CreateDirectory($dir,$acl)`;
+  execFileSync(powershell,[...flags,prefix+script],{input:Buffer.from(dir).toString('base64'),windowsHide:true,timeout:5000});
 }
 function python(){
   if(!windows)return 'python3';
@@ -80,4 +95,4 @@ function windowsCandidate({pid,file,start}){
   const desktop=base==='antigravity.exe'||/\\(?:WindowsApps\\(?:OpenAI\.Codex|Claude)[^\\]*\\(?:app\\)?|(?:Claude|Codex)\\(?:app-[^\\]+\\)?)((?:Claude|Codex)\.exe)$/i.test(file);
   return [{pid,agent,kind:desktop?'桌面端':'CLI',start:String(start)}];
 }
-module.exports={windows,confirmWindows,pickFolder,permittedRoot,claudePath,owned,python,windowsProcesses,windowsCandidate,shell,readInput};
+module.exports={windows,createLedger,confirmWindows,pickFolder,permittedRoot,claudePath,owned,python,windowsProcesses,windowsCandidate,shell,readInput};

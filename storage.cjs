@@ -1,5 +1,5 @@
 'use strict';
-const {owned}=require('./platform.cjs');
+const {owned,createLedger}=require('./platform.cjs');
 const fs=require('node:fs');
 const path=require('node:path');
 
@@ -19,7 +19,7 @@ function ledgerPath(home,name){
   const file=path.join(dir,name+'.json');
   const legacy=path.join(home,'.agent-handoff-'+name+'.json');
   if(!privatePath(dir,true)){
-    fs.mkdirSync(dir,{mode:0o700});
+    createLedger(dir);
     privatePath(dir,true);
   }
   const old=name!=='app-grants'&&privatePath(legacy),current=privatePath(file);
