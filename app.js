@@ -32,7 +32,7 @@ function toast(text){
   timer=setTimeout(()=>$('toast').hidden=true,4000);
 }
 async function api(route,body={}){
-  const r=await fetch('/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,language}),signal:AbortSignal.timeout(route==='cli-start'?145000:['directory-apply','directory-undo','app-apply','app-undo','choose-folder'].includes(route)?105000:8000)});
+  const r=await fetch('/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,language}),signal:AbortSignal.timeout(route==='recovery'?60000:route==='cli-start'?145000:['directory-apply','directory-undo','app-apply','app-undo','choose-folder'].includes(route)?105000:8000)});
   const data=await r.json();if(!r.ok)throw Error(translate(data));return data;
 }
 let scope='',projectConfig={};

@@ -17,6 +17,7 @@
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M12 2 3.5 5v6q0 7 8.5 11 8.5-4 8.5-11V5zM8.5 12l2.5 2.5 5-5"/></symbol>
 </svg>
 <header><nav><strong><img class="logo" width="34" height="36" src="assets/agentpass-shield.svg" alt="">AgentPass</strong><span class="navLabel">权限管理</span><span class="spacer"></span><small id="connection">连接中</small>
+<button id="recoveryOpen" aria-label="权限回收"><svg class="glyph"><use href="#i-check"/></svg><span>权限回收</span></button>
 <button id="language" type="button">EN</button>
 <button id="refresh" aria-label="刷新"><svg class="glyph"><use href="#i-refresh"/></svg><span>刷新</span></button>
 <button id="settingsOpen" aria-label="设置"><svg class="glyph"><use href="#i-gear"/></svg><span>设置</span></button></nav></header>
@@ -42,6 +43,18 @@
 <div id="agents"></div></div>
 <p id="scopeInfo" role="status"></p>
 </main>
+<dialog id="recoveryDialog" aria-labelledby="recoveryTitle">
+<div class="row"><h2 id="recoveryTitle">权限回收</h2><span class="badge" id="recoveryCount"></span><span class="spacer"></span><button id="recoveryClose">关闭</button></div>
+<p id="recoveryIntro">仅撤销 AgentPass 管理的规则。父目录、全局设置、App 信任和已有线程仍可能保留访问权限。</p>
+<div id="recoveryTools">
+<input type="search" id="recoverySearch" placeholder="搜索目录名称或路径" aria-label="搜索目录名称或路径">
+<select id="recoveryAgent" aria-label="Agent 厂商"><option value="">全部厂商</option><option value="claude">Claude Code</option><option value="codex">Codex</option><option value="agy">Antigravity</option></select>
+<label><input type="checkbox" id="recoveryAll">全选可回收项</label>
+</div>
+<p id="recoveryNotice" role="status"></p>
+<div id="recoveryList"></div>
+<div class="row"><button id="recoveryBack" hidden>返回</button><span id="recoverySelected"></span><span class="spacer"></span><button class="primary" id="recoveryNext" disabled>核对所选项</button></div>
+</dialog>
 <dialog id="settingsDialog" aria-labelledby="settingsTitle">
 <div class="row"><h2 id="settingsTitle">全局设置</h2><span class="spacer"></span><button id="settingsClose">关闭</button></div>
 <div id="startup"><h3>启动检测</h3>
@@ -107,4 +120,5 @@
 <div id="toast" role="status" hidden></div>
 <script src="messages.js"></script>
 <script src="i18n.js"></script>
-<script src="app.js"></script></body></html>
+<script src="app.js"></script>
+<script src="recovery.js"></script></body></html>

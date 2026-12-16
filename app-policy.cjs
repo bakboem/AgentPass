@@ -44,11 +44,11 @@ function replace(file,raw,mode,check){
   fs.writeFileSync(tmp,raw,{flag:'wx',mode});
   try{check(tmp);fs.renameSync(tmp,file);}finally{fs.rmSync(tmp,{force:true});}
 }
-function findProject(dir,root){
+function findProject(dir,root,load=read){
   const matches=[];
   for(const name of fs.readdirSync(dir)){
     if(!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}\.json$/i.test(name))continue;
-    const project=read(path.join(dir,name)),p=project.data;
+    const project=load(path.join(dir,name)),p=project.data;
     const resources=p.projectResources?.resources;
     if(!Array.isArray(resources)||!resources.some(r=>{
       const uri=r?.gitFolder?.folderUri??r?.folderUri;
@@ -79,10 +79,10 @@ function prefix(allow=[],cmd){
 function appPolicy(home=require('node:os').homedir(),confirm=confirmNative){
   const dir=path.join(home,'.gemini','config');
   let busy=false;
-  function inspect(value){
+  function inspect(value,load=read){
     const root=validateRoot(value,home);
-    const project=findProject(path.join(dir,'projects'),root);
-    const global=read(path.join(dir,'config.json'));
+    const project=findProject(path.join(dir,'projects'),root,load);
+    const global=load(path.join(dir,'config.json'));
     const wrapper=project.data.permissionGrants;
     if(!object(wrapper)||wrapper.v2Migrated!==true||
       Object.keys(wrapper).some(k=>!['permissionGrants','v2Migrated'].includes(k)))invalid();
@@ -90,7 +90,7 @@ function appPolicy(home=require('node:os').homedir(),confirm=confirmNative){
     const shared=permissions(global.data.userSettings?.globalPermissionGrants);
     const blocked=[local,shared].some(p=>p.ask?.length||p.deny?.length);
     const receipt=path.join(home,'.agentpass','app-grants.json');
-    const saved=fs.existsSync(receipt)?read(ledgerPath(home,'app-grants')):null;
+    const saved=fs.existsSync(receipt)?load(ledgerPath(home,'app-grants')):null;
     const key=hash(project.file+'\0'+root);
     const snapshot=hash(JSON.stringify([project.identity,project.raw]));
     const receiptData=saved?.data[key]?.[snapshot]??[];
@@ -109,6 +109,39 @@ function appPolicy(home=require('node:os').homedir(),confirm=confirmNative){
     })));
     const version=hash(JSON.stringify([root,project.file,snapshot,global.raw,receiptData]));
     return {project,local,saved,key,snapshot,receiptData,original,view:{root,file:project.file,version,items,blocked,preset,globalPreset,presetManaged}};
+  }
+  // Receipts are keyed by project file and canonical root. Only return
+  // matching, current snapshots, including projects without a running CLI.
+  function recovery(onUnavailable=()=>{}){
+    const receipt=path.join(home,'.agentpass','app-grants.json');
+    if(!fs.existsSync(receipt))return [];
+    // Cache only within this read-only scan. Undo always re-reads from disk.
+    const cache=new Map();
+    function load(file){
+      if(!cache.has(file))cache.set(file,read(file));
+      return cache.get(file);
+    }
+    const records=load(ledgerPath(home,'app-grants')).data;
+    const projects=path.join(dir,'projects');
+    const rows=[];
+    for(const name of fs.readdirSync(projects)){
+      if(!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}\.json$/i.test(name))continue;
+      try{
+        const file=path.join(projects,name);
+        const resources=load(file).data.projectResources?.resources;
+        if(!Array.isArray(resources)||resources.length!==1)continue;
+        const uri=resources[0]?.gitFolder?.folderUri??resources[0]?.folderUri;
+        if(typeof uri!=='string'||!uri.startsWith('file:///'))continue;
+        const root=path.resolve(fileURLToPath(uri));
+        const id=hash(file+'\0'+root);
+        if(!Object.hasOwn(records,id))continue;
+        const {view}=inspect(root,load);
+        const count=view.items.filter(item=>item.managed).length+Number(view.presetManaged);
+        if(count)rows.push({id,root,agent:'agy',app:true,version:view.version,restricted:view.presetManaged,
+          eligible:true,found:count,expected:count,parents:[],other:view.items.some(item=>item.shared)});
+      }catch{onUnavailable();}
+    }
+    return rows;
   }
   async function change({root,version,selected=[],newPreset,acceptTurbo,language},undo){
     if(busy)throw Error('请先完成 App 授权确认');
@@ -174,6 +207,6 @@ function appPolicy(home=require('node:os').homedir(),confirm=confirmNative){
       return inspect(root).view;
     }finally{busy=false;}
   }
-  return {preview:({root})=>inspect(root).view,apply:data=>change(data,false),undo:data=>change(data,true)};
+  return {recovery,preview:({root})=>inspect(root).view,apply:data=>change(data,false),undo:data=>change(data,true)};
 }
 module.exports={appPolicy};

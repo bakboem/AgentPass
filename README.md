@@ -55,6 +55,12 @@ Use a standard user account, Windows PowerShell 5.1 and a local project under yo
 > [!IMPORTANT]
 > **Settings saved** means AgentPass found the rules on disk. Check the actual thread to see what loaded. Approval prompts also depend on the client, review mode and organization policies.
 
+## Revoke access
+
+Open **Revoke access** to review managed projects, including offline ones. Filter by path or provider, select one or more entries, and review the impact. Each change requires system confirmation. Canceling or encountering an error stops the batch and preserves completed changes.
+
+Only verified AgentPass rules are eligible. Removing an ask, deny or sandbox rule can **increase access**. Check parent folders, global settings and App trust separately. Existing threads may retain previous permissions. For Codex, verify in a new thread.
+
 ## Local data and security
 
 - Default checks are read-only. AgentPass does not dispatch tasks or read conversations. You can request an interactive CLI launch in Terminal.

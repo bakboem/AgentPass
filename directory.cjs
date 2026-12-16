@@ -95,6 +95,21 @@ function buildPolicy(agent,root,level,allowScripts,project){
 }
 function directoryStore(home=os.homedir(),confirm=confirmNative){
   const db=ledgerPath(home,'directories');
+  const revision=entry=>digest(JSON.stringify(entry));
+  function recovery(){
+    const cache=new Map();
+    function readAllowed(agent,root,shared=false){
+      const file=shared?path.join(root,'.claude/settings.json'):configFile(agent,root);
+      if(!cache.has(file)){
+        try{
+          const allow=JSON.parse(safeFile(file)??'{}').permissions?.allow??[];
+          cache.set(file,Array.isArray(allow)?allow:null);
+        }catch{cache.set(file,null);}
+      }
+      return cache.get(file);
+    }
+    return require('./recovery.cjs').recoveryRows(records(),home,status,readAllowed,revision);
+  }
   const records=()=>JSON.parse(safeFile(db)??'[]');
   function configFile(agent,root){
     if(!Object.hasOwn(names,agent))throw Error('未知 Agent');
@@ -144,6 +159,7 @@ function directoryStore(home=os.homedir(),confirm=confirmNative){
     const all=records();
     const prev=all.find(x=>undo?x.id===data.id:x.root===data.root&&x.agent===data.agent);
     if(undo&&!prev)throw Error('找不到原授权');
+    if(undo&&data.revision!==undefined&&(data.revision!==revision(prev)||status(prev).state!=='配置已核对'))throw Error('预览已变化，请重新核对');
     const {agent,level}=undo?prev:data;
     if(!Object.hasOwn(names,agent)||!Object.hasOwn(levels,level))throw Error('请选择 Agent 和档位');
     const root=validateRoot(undo?prev.root:data.root,home);
@@ -285,7 +301,7 @@ function directoryStore(home=os.homedir(),confirm=confirmNative){
       const describe=rule=>rule.split(claudePath(view.root)+'/').join('./').split(view.root+path.sep).join('./').split(view.root).join('.');
       const describeAction=(rule,map)=>view.agent==='codex'&&Object.hasOwn(map,rule)?
         t(actions[map[rule]])+t(' · 命令前缀 ')+rule:(view.agent==='claude'?t(actions[actionOf(map,rule)])+' · ':'')+describe(rule);
-      const relaxes=view.remove.some(r=>actionOf(view.prior,r)!=='allow'&&view.modes[r]!=='deny');
+      const relaxes=(undo&&view.agent==='codex')||view.remove.some(r=>actionOf(view.prior,r)!=='allow'&&view.modes[r]!=='deny');
       const message=[(undo?t('撤销'):data.language==='en'?'Set':'设置')+t('目录权限 · ')+names[view.agent]+' · '+t(levels[view.level]),view.root,
         t('配置文件：')+view.file,
         ...(view.agent==='codex'?[t(codex.reloadHint)]:[]),
@@ -355,6 +371,6 @@ function directoryStore(home=os.homedir(),confirm=confirmNative){
       }catch{return {agent,reason:'配置无法核实或已有其他沙箱'};}
     });
   }
-  return {validate:value=>validateRoot(value,home),list,preview:data=>plan(data).view,apply,compare};
+  return {validate:value=>validateRoot(value,home),list,recovery,preview:data=>plan(data).view,apply,compare};
 }
 module.exports={directoryStore,validateRoot};

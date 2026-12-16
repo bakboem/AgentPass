@@ -112,3 +112,16 @@ test('Turbo 或继承全局 Turbo 均须明确确认，未知模式不写入',as
   await appPolicy(home,async()=>true).undo(changed);
   assert.deepEqual(JSON.parse(fs.readFileSync(file)),project);
 });
+test('recovery includes an offline App receipt and drops it after undo',async t=>{
+  const {home,root}=fixture(t);
+  const app=appPolicy(home,async()=>true);
+  assert.deepEqual(app.recovery(),[]);
+  await app.apply({...app.preview({root}),selected:['git push']});
+  const [row]=app.recovery();
+  assert.equal(row.root,root);
+  assert.ok(row.app&&row.eligible);
+  assert.equal(row.expected,1);
+  assert.ok(!JSON.stringify(row).includes('command(private)'));
+  await app.undo(row);
+  assert.deepEqual(app.recovery(),[]);
+});

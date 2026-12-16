@@ -84,9 +84,9 @@ test('temporary preset round trip for all three agents',t=>{
       const spec={root,agent,level:'strict'};
       const view=store.preview(spec);
       assert.equal((await store.apply({...spec,version:view.version})).ok,true);
-      const [entry]=store.list();
+      const [entry]=store.recovery();assert.ok(entry.eligible);
       assert.equal(entry.state,'配置已核对');
-      assert.equal((await store.apply({id:entry.id},true)).ok,true);
+      assert.equal((await store.apply({id:entry.id,revision:entry.revision},true)).ok,true);
       assert.deepEqual(store.list(),[]);
     }
   })();

@@ -349,3 +349,27 @@ html[lang=en] .groupHead label{min-width:125px}
 @media(max-width:760px){html[lang=en] .navLabel{display:none}}
 @media(max-width:430px){#connection{display:none}#summary{text-align:right}.machineTitle{flex-wrap:wrap}}
 @media(max-width:540px){html[lang=en] #levels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#recoveryDialog{width:min(840px,96vw);overflow-wrap:anywhere}
+#recoveryDialog[open]{display:flex;flex-direction:column;gap:14px}
+#recoveryDialog p{margin:0}
+#recoveryDialog label{margin:0;cursor:pointer}
+#recoveryDialog input[type=checkbox]{width:16px;height:16px;flex:none;accent-color:var(--accent);margin:0}
+#recoveryTools,#recoveryTools label,.recoveryItem{display:flex;align-items:center;gap:10px}
+#recoveryTools{flex-wrap:wrap;font-size:13px}
+#recoverySearch{flex:1;min-width:150px;font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:9px}
+#recoveryNotice{color:#92520c;background:#fff5e2;padding:10px 14px;border-radius:10px}
+#recoveryNotice:empty{display:none}
+#recoveryList{min-height:0;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.recoveryItem{padding:15px;gap:14px;font-size:14px}
+.recoveryItem .row{flex-wrap:wrap;gap:5px 10px}
+.recoveryItem .icon{width:32px;height:32px}
+.recoveryItem+.recoveryItem{border-top:1px solid var(--line)}
+.recoveryItem:has(:checked){background:#f4f3ff}
+.recoveryItem:has(:disabled){background:#f7f8fb;cursor:default!important}
+.recoveryPath{font-size:13px;color:#475474;font-weight:400;overflow-wrap:anywhere}
+.recoveryWarning,.recoveryResult{display:block;color:#905407;font-size:12px;margin-top:4px}
+.recoveryResult{color:var(--accent)}
+#recoveryNext.recoveryDanger{background:#b62e45}
+#recoverySelected{font-size:13px;color:var(--sub)}
+@media(max-width:900px){.navLabel{display:none}#recoveryOpen span{display:none}}
+@media(max-width:500px){#recoveryDialog{padding:14px}#recoverySearch{flex-basis:100%}.recoveryItem{padding:12px;gap:8px}.recoveryItem .icon{display:none}#recoveryTools{font-size:12px}nav strong{font-size:15px}}

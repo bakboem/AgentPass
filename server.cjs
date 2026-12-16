@@ -24,7 +24,7 @@ function createServer(scan=discover,now=Date.now,directories=directoryStore(),ap
       res.end(JSON.stringify(data));
     }
     if(req.headers.host!==host)return send('拒绝访问',403);
-    const files={'/':'index.html','/assets/agentpass.svg':'assets/agentpass-shield.svg','/assets/agentpass-shield.svg':'assets/agentpass-shield.svg','/messages.js':'messages.js','/i18n.js':'i18n.js','/app.js':'app.js','/style.css':'style.css',
+    const files={'/':'index.html','/assets/agentpass.svg':'assets/agentpass-shield.svg','/assets/agentpass-shield.svg':'assets/agentpass-shield.svg','/messages.js':'messages.js','/i18n.js':'i18n.js','/app.js':'app.js','/recovery.js':'recovery.js','/style.css':'style.css',
       '/icons/agy.png':'icons/agy.png','/icons/claude.png':'icons/claude.png','/icons/codex.png':'icons/codex.png'};
     if(req.method==='GET'&&Object.hasOwn(files,req.url)){
       const f=files[req.url];
@@ -37,12 +37,21 @@ function createServer(scan=discover,now=Date.now,directories=directoryStore(),ap
       return res.end(fs.readFileSync(path.join(__dirname,f)));
     }
     if(req.method!=='POST'||req.headers.origin!=='http://'+host||req.headers['content-type']!=='application/json')return send('拒绝访问',403);
-    if(!['/app-preview','/app-apply','/app-undo','/cli-start','/state','/launch-mode','/directory-preview','/directory-compare','/directory-apply','/directory-undo','/choose-folder'].includes(req.url))return send('未知请求',404);
+    if(!['/recovery','/app-preview','/app-apply','/app-undo','/cli-start','/state','/launch-mode','/directory-preview','/directory-compare','/directory-apply','/directory-undo','/choose-folder'].includes(req.url))return send('未知请求',404);
     try{
       let raw='';
       req.setEncoding('utf8');
       for await(const chunk of req){raw+=chunk;if(raw.length>800000)throw Error('请求过大');}
       const data=JSON.parse(raw);
+      if(req.url==='/recovery'){
+        const items=directories.recovery();
+        let appUnavailable=false;
+        try{
+          const projects=app.recovery(()=>{appUnavailable=true;});
+          return send({items:items.concat(projects),appUnavailable});
+        }
+        catch{return send({items,appUnavailable:true});}
+      }
       if(req.url.startsWith('/app-'))return send(await app[req.url.slice(5)](data));
       if(req.url==='/cli-start')return send(await cli.start(data.items,data.language));
       if(req.url==='/choose-folder'){

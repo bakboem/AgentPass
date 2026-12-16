@@ -333,3 +333,44 @@ test('English confirmation preserves project paths and cancellation',async t=>{
    assert.deepEqual(await store.apply({...request(agent,'normal'),language:'en'}),{cancelled:true});
  }
 });
+test('recovery checks parent coverage by provider, boundary and rule mode',async t=>{
+  const {root,store,home}=fixture(t);
+  const child=path.join(root,'subproject'),sibling=root+'2';
+  fs.mkdirSync(child);fs.mkdirSync(sibling);
+  async function grant(dir,agent,modes={}){
+    const spec={root:dir,agent,level:'strict',modes};
+    await store.apply({...spec,version:store.preview(spec).version});
+  }
+  await grant(root,'claude');
+  await grant(child,'claude');
+  await grant(sibling,'claude');
+  await grant(child,'codex');
+  const row=(dir,agent='claude')=>store.recovery().find(x=>x.agent===agent&&x.root===dir);
+  assert.deepEqual(row(child).parents,[root]);
+  assert.deepEqual(row(child,'codex').parents,[]);
+  assert.deepEqual(row(sibling).parents,[]);
+  const first=row(root);
+  await grant(root,'claude',{['Read(/'+root+'/**)']:'deny'});
+  assert.equal(row(root).restricted,true);
+  assert.deepEqual(row(child).parents,[]);
+  await assert.rejects(store.apply(first,true),/预览已变化/);
+  const global=path.join(home,'.claude');
+  fs.mkdirSync(global);
+  fs.writeFileSync(path.join(global,'settings.json'),JSON.stringify({permissions:{allow:['Read(/'+root+'/**)','Bash(secret)']}}));
+  assert.deepEqual(row(child).parents,[root]);
+  assert.ok(!JSON.stringify(store.recovery()).includes('secret'));
+});
+test('recovery retains unrelated CLI rules and skips unavailable projects',async t=>{
+  const {root,agy,store,request,home}=fixture(t);
+  await store.apply(request('agy','strict'));
+  const config=JSON.parse(fs.readFileSync(agy));
+  config.permissions.allow.push('write_file('+home+')');
+  fs.writeFileSync(agy,JSON.stringify(config));
+  const [row]=store.recovery();
+  assert.deepEqual(row.parents,[home]);
+  await store.apply(row,true);
+  assert.deepEqual(JSON.parse(fs.readFileSync(agy)).permissions.allow,['command(ls)','write_file('+home+')']);
+  await store.apply(request('claude','strict'));
+  fs.renameSync(root,root+'-moved');
+  assert.equal(store.recovery()[0].eligible,false);
+});
