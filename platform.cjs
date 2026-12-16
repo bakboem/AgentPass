@@ -4,6 +4,8 @@ const fs=require('node:fs');
 const {execFile,execFileSync}=require('node:child_process');
 const windows=process.platform==='win32';
 const powershell=path.win32.join(process.env.SystemRoot||'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe');
+// A cold Windows PowerShell process can take over five seconds on shared runners.
+const aclTimeoutMs=20000;
 const flags=['-NoLogo','-NoProfile','-NonInteractive','-STA','-Command'];
 const prefix="$ErrorActionPreference='Stop';[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);";
 function shell(script,input='',timeout=95000){
@@ -53,7 +55,7 @@ function owned(file,stat,privateFile=false){
       if($rule.AccessControlType -eq 'Allow' -and $rule.IdentityReference.Value -notin @($me,'S-1-5-18','S-1-5-32-544','S-1-3-0')){throw 'Unexpected ledger ACL'}
     }`:''}`;
   try{
-    execFileSync(powershell,[...flags,prefix+script],{input:Buffer.from(file).toString('base64'),windowsHide:true,timeout:5000});
+    execFileSync(powershell,[...flags,prefix+script],{input:Buffer.from(file).toString('base64'),windowsHide:true,timeout:aclTimeoutMs});
     return true;
   }catch{return false;}
 }
@@ -68,7 +70,7 @@ function createLedger(dir){
     $rule=[Security.AccessControl.FileSystemAccessRule]::new($me,'FullControl','ContainerInherit,ObjectInherit','None','Allow')
     $acl.AddAccessRule($rule)
     [void][IO.Directory]::CreateDirectory($dir,$acl)`;
-  execFileSync(powershell,[...flags,prefix+script],{input:Buffer.from(dir).toString('base64'),windowsHide:true,timeout:5000});
+  execFileSync(powershell,[...flags,prefix+script],{input:Buffer.from(dir).toString('base64'),windowsHide:true,timeout:aclTimeoutMs});
 }
 function python(){
   if(!windows)return 'python3';
