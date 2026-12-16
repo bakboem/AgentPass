@@ -1,0 +1,13 @@
+.DS_Store
+.env
+.env.*
+*.log
+*.sqlite*
+__pycache__/
+node_modules/
+.agentpass/
+.claude/
+.codex/
+.gemini/
+icons/*.png
+/*.png

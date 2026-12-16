@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgentPass · 权限管理</title>
+<link rel="icon" type="image/svg+xml" href="assets/agentpass.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg class="art" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 5v6h-6M4 19v-6h6M4 9a8.4 8.4 0 0 1 16 2M20 15a8.4 8.4 0 0 1-16-2"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M10 2h4l.7 2.7 2.1 1.2 2.7-.7 2 3.5-2 2v2.6l2 2-2 3.5-2.7-.7-2.1 1.2L14 22h-4l-.7-2.7-2.1-1.2-2.7.7-2-3.5 2-2v-2.6l-2-2 2-3.5 2.7.7 2.1-1.2z"/><circle cx="12" cy="12" r="3.3"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M2 19V5a1.5 1.5 0 0 1 1.5-1.5H9l3 3h8.5A1.5 1.5 0 0 1 22 8v11a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 19Z"/><path d="M2 9h20"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M12 2 3.5 5v6q0 7 8.5 11 8.5-4 8.5-11V5zM8.5 12l2.5 2.5 5-5"/></symbol>
+</svg>
+<header><nav><strong><img class="logo" width="34" height="36" src="assets/agentpass.svg" alt="">AgentPass</strong><span class="navLabel">权限管理</span><span class="spacer"></span><small id="connection">连接中</small>
+<button id="language" type="button">EN</button>
+<button id="refresh" aria-label="刷新"><svg class="glyph"><use href="#i-refresh"/></svg><span>刷新</span></button>
+<button id="settingsOpen" aria-label="设置"><svg class="glyph"><use href="#i-gear"/></svg><span>设置</span></button></nav></header>
+<main>
+<div class="row machineTitle"><h2>本机状态</h2><span class="spacer"></span><small id="summary">正在扫描…</small></div>
+<div id="machine" aria-label="本机 Agent 状态"></div>
+<div id="machinePanel" hidden></div>
+<div class="scopeLine">
+<h1 id="directoryTitle">项目目录</h1><span id="dirTotal" class="badge"></span>
+<span class="spacer"></span>
+<div class="searchBox"><svg class="glyph"><use href="#i-search"/></svg><input type="search" id="searchDir" placeholder="搜索目录名称或路径" aria-label="搜索目录名称或路径"></div>
+<button id="chooseDir" class="primary"><svg class="glyph"><use href="#i-folder"/></svg>选择目录</button>
+</div>
+<div id="browser">
+<div class="directoryGrid columnLabels"><span>目录名称</span><span>在线 Agent</span><span>目录预授权</span></div>
+<div id="directoryRows"></div>
+</div>
+<div id="workspace" hidden>
+<div class="row scopeBar"><button id="back"><svg class="glyph"><use href="#i-arrow"/></svg>全部目录</button>
+<select id="projectScope" aria-label="切换项目目录"></select>
+<button id="newDir" class="primary" disabled><svg class="glyph"><use href="#i-plus"/></svg>添加 Agent</button></div>
+<div class="heading"><h1 id="projectName"></h1><span id="ac" class="badge">0</span></div>
+<div id="agents"></div></div>
+<p id="scopeInfo" role="status"></p>
+</main>
+<dialog id="settingsDialog" aria-labelledby="settingsTitle">
+<div class="row"><h2 id="settingsTitle">全局设置</h2><span class="spacer"></span><button id="settingsClose">关闭</button></div>
+<div id="startup"><h3>启动检测</h3>
+<label for="startupMode">打开页面时</label>
+<select id="startupMode"><option value="local">仅读取本地配置（推荐）</option><option value="registered">检查已预授权项目的 CLI</option><option value="all">检查所有已安装的 CLI</option></select>
+<button id="verifyAll">检查 CLI</button>
+<p>默认只检查安装、进程和配置。其余两档会在打开页面时列出待验证的 CLI，确认后才启动。偏好保存在此浏览器。</p>
+<small id="verifyScope"></small></div>
+</dialog>
+<dialog id="dirDialog" aria-labelledby="dirTitle">
+<div class="row"><h2 id="dirTitle">添加 Agent</h2><span class="spacer"></span><select id="dirAgent" aria-label="Agent 厂商"><option value="claude">Claude Code</option><option value="codex">Codex</option><option value="agy">Antigravity</option></select></div>
+<p id="dirPath"></p>
+<fieldset id="clients" aria-describedby="clientInfo">
+<legend>授权对象</legend>
+<label><input type="radio" name="client" value="both" checked>App + CLI</label>
+<label><input type="radio" name="client" value="app">仅 App</label>
+<label><input type="radio" name="client" value="cli">仅 CLI</label>
+</fieldset>
+<p id="clientInfo"></p>
+<div id="clientStatus" class="statusPair"></div>
+<div id="claudeTrust" hidden></div>
+<div id="approvalMode" hidden>
+<div class="row"><label for="preset">App 项目审批模式</label><span class="pill inactive">实验性</span>
+<select id="preset" disabled>
+<option value="unknown" disabled>未核实</option><option value="inherit">跟随全局</option>
+<option value="review">Request Review</option><option value="auto">Auto</option><option value="turbo">Turbo</option>
+</select></div>
+<p id="presetSource"></p><p id="presetHint"></p>
+<label id="turboWarning" hidden><input type="checkbox" id="turboAccept"> 我了解 Turbo 会关闭终端沙箱，允许访问整个文件系统，命令默认无需确认。</label>
+<small>当前对话可覆盖项目默认值。明确的允许、询问和拒绝规则优先。</small>
+</div>
+<div id="directoryPolicy">
+<fieldset id="levels"><legend>预授权方案</legend>
+<label><input type="radio" name="level" value="smart" checked>项目推荐<small>按实际结构匹配</small></label>
+<label><input type="radio" name="level" value="strict">严谨<small>仅读取与检查</small></label>
+<label><input type="radio" name="level" value="normal">普通<small>常用开发目录可写</small></label>
+<label><input type="radio" name="level" value="broad">宽泛<small>整个项目可写</small></label>
+</fieldset>
+<div id="dirSummary"></div>
+<label id="scriptChoice" hidden><input id="scriptOK" type="checkbox">额外预批 npm test、npm run lint、npm run build<small>脚本可能联网或读写项目外的文件，仅限可信项目。</small></label>
+<div id="ruleChoices"></div>
+<div id="dirPreview" aria-live="polite"></div></div>
+<div id="appApprovals" hidden>
+<h2>App · 项目命令 <span class="pill inactive">实验性</span></h2>
+<p>仅修改已登记的 App 项目，可能与 CLI 共享。按需勾选命令前缀。</p>
+<p id="appNotice" role="status"></p>
+<div id="appList"></div>
+<details><summary>为什么还会收到审批？</summary>
+<p>复合命令可能逐段审批。即使 git worktree 已允许，cd、rmdir、git branch -d 仍可能触发确认。这里只匹配明确的命令前缀，未匹配时也可能存在其他规则。</p>
+<p>请在 Settings → Projects 核对项目规则，必要时重新打开项目。输入框的对话模式可能覆盖项目默认值。<a href="https://antigravity.google/docs/permissions/?tab=app" target="_blank" rel="noopener noreferrer">官方权限说明 ↗</a></p>
+</details>
+<button id="appUndo" hidden>撤销本工具的 App 配置变更</button></div><p id="applyNote" role="status"></p>
+<div class="row dirButtons"><button id="dirCancel">取消</button><span class="spacer"></span><button id="dirApply" class="primary" disabled>一次申请</button></div>
+</dialog>
+<dialog id="verification" aria-labelledby="verifyTitle">
+<h2 id="verifyTitle">核对权限</h2>
+<div id="configReview"></div>
+<p>在对应目录打开交互式 CLI，按下方提示在会话内核对权限。AgentPass 不发送任务，也不会把启动成功标为权限已生效。</p>
+<div id="verifyList"></div>
+<p id="verifyNote" role="status"></p>
+<div class="row"><button id="verifyCancel">关闭</button><span class="spacer"></span><button class="primary" id="verifyStart">请求启动</button></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script src="messages.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script></body></html>
