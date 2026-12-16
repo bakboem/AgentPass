@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/agentpass-shield.svg" width="88" alt="AgentPass"></p>
 <h1 align="center">AgentPass</h1>
-<p align="center"><strong>Manage Claude Code, Codex and Antigravity permissions by project folder on macOS.</strong></p>
+<p align="center"><strong>Manage Claude Code, Codex and Antigravity permissions by project folder on macOS and Windows.</strong></p>
 <p align="center"><b>English</b>　·　<a href="README.zh-CN.md">简体中文</a></p>
 <p align="center"><a href="#quick-start">Quick start</a>　·　<a href="#configure-access">Configure access</a>　·　<a href="#local-data-and-security">Security</a>　·　<a href="LICENSE">MIT</a></p>
 
@@ -10,7 +10,7 @@
 
 ## Quick start
 
-Requires **macOS, Node.js 22+ and Python 3.11+** available as `python3`. No npm packages required.
+Use **Node.js 22+ and Python 3.11+** on macOS or Windows (experimental). Put `python3` on PATH for macOS or `python.exe` for Windows. No npm packages required.
 
 ```sh
 git clone https://github.com/bakboem/AgentPass.git
@@ -20,11 +20,29 @@ node server.cjs
 
 Open the [local dashboard](http://127.0.0.1:4318/). English is the default. Select **中文** in the top right to switch to Simplified Chinese. Your browser remembers the choice. Set `PORT` to use another port. Press `Ctrl+C` to stop the server.
 
+## Shared agent skill
+
+From a trusted AgentPass checkout, run this once on the local machine.
+
+```sh
+node install-skill.cjs
+```
+
+[Codex](https://developers.openai.com/codex/skills/) and [Antigravity](https://antigravity.google/docs/skills/) discover the skill through `~/.agents/skills/agentpass`. [Claude Code](https://code.claude.com/docs/en/skills) uses `~/.claude/skills/agentpass`. Both links point to the same [SKILL.md](skills/agentpass/SKILL.md). Keep the checkout in place and review updates before pulling. The installer leaves conflicting entries untouched. Reload the client if the skill is missing.
+
+> Use AgentPass to compare permissions for this project. Preview the strict Codex preset without applying it.
+
+The helper reuses the local server or starts it on demand at `127.0.0.1:4318`. It runs in the background without a login item. For a custom port, match `AGENTPASS_PORT` in the client to the server's `PORT`. A cloud-only session cannot reach your local machine. Changes require an explicit request and a native confirmation. Review any removal of existing rules in the dashboard.
+
+### Windows preview
+
+Use a standard user account, Windows PowerShell 5.1 and a local project under your profile. The installer uses directory junctions. The service checks Windows file ownership and ledger ACLs. Network paths and redirected projects are excluded. Process detection is approximate. Select the exact folder manually because Windows process discovery does not resolve thread locks or working folders. CLI launch supports native `.exe` files only. Verify rules in the client, especially Bash rules in PowerShell sessions.
+
 ## Configure access
 
 1. **Choose a folder** and verify the project root. AgentPass matches sessions by exact folder and refreshes every five seconds.
 2. **Add an agent** and choose a client and preset. Adjust individual command rules and expand the preview to inspect files and changes.
-3. **Review and confirm** the paths and rules in the macOS prompt. You can edit or revoke AgentPass rules from the project view later.
+3. **Review and confirm** the paths and rules in the system prompt. You can edit or revoke AgentPass rules from the project view later.
 
 <p align="center"><img src="assets/permissions-en.png" width="620" alt="Codex permission preview with ls set to Always ask and the local path hidden"></p>
 
@@ -41,9 +59,9 @@ Open the [local dashboard](http://127.0.0.1:4318/). English is the default. Sele
 
 - Default checks are read-only. AgentPass does not dispatch tasks or read conversations. You can request an interactive CLI launch in Terminal.
 - Rules go into client configuration files. AgentPass stores verification and rollback records in `~/.agentpass/`. Revocation targets only the rules it manages.
-- The service binds to `127.0.0.1` without local user authentication. Run only on a trusted single-user Mac. Do not forward the port.
+- The service binds to `127.0.0.1` without local user authentication. Run only on a trusted single-user computer. Do not forward the port.
 - The public build includes generic client icons. To customize them locally, use images you have rights to at `icons/agy.png`, `icons/claude.png` and `icons/codex.png`.
 
-Run `node --test *.test.cjs` to test. The optional Codex sandbox integration test is skipped by default.
+Run `node --test *.test.cjs` on macOS or `node --test platform.test.cjs` on Windows. The optional Codex sandbox integration test is skipped by default.
 
 [Detailed guide (中文)](docs/guide.md) · [CLI checks (中文)](CLI-PERMISSIONS.md) · [Contributing (中文)](CONTRIBUTING.md) · [MIT license](LICENSE)

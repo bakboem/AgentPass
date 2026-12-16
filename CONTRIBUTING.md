@@ -1,10 +1,10 @@
 # 参与 AgentPass
 
-请先用临时项目复现问题，记录 macOS、Node.js、Python 和相关客户端的版本。反馈中说明使用的是 App 还是 CLI，以及新旧线程是否有差别。请移除真实目录、线程编号、凭据与私有项目内容。
+请先用临时项目复现问题，记录操作系统、Node.js、Python 和相关客户端的版本。反馈中说明使用的是 App 还是 CLI，以及新旧线程是否有差别。请移除真实目录、线程编号、凭据与私有项目内容。
 
 ## 本地开发
 
-在 macOS 上使用 Node.js 22+ 和 Python 3.11+。运行 `node server.cjs` 启动工作台，运行 `node --test *.test.cjs` 检查改动。不需要安装 npm 依赖。
+在 macOS 或 Windows 上使用 Node.js 22+ 和 Python 3.11+。运行 `node server.cjs` 启动工作台，macOS 运行 `node --test *.test.cjs`，Windows 运行 `node --test platform.test.cjs` 检查改动。不需要安装 npm 依赖。
 
 - 涉及权限写入时，请覆盖取消、并发修改、原有规则保留和撤销。测试只使用临时目录。
 - 新接入的客户端需要说明配置来源、规则适用范围和已验证的版本。请分别说明配置写入结果和实际执行结果。
