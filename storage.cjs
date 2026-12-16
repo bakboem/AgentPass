@@ -1,4 +1,5 @@
 'use strict';
+const {owned}=require('./platform.cjs');
 const fs=require('node:fs');
 const path=require('node:path');
 
@@ -8,8 +9,7 @@ function stat(file){
 function privatePath(file,isDir=false){
   const s=stat(file);
   if(!s)return;
-  if(!(isDir?s.isDirectory():s.isFile())||s.uid!==process.getuid()||
-    (s.mode&0o077)||fs.realpathSync(file)!==file)
+  if(!(isDir?s.isDirectory():s.isFile())||fs.realpathSync(file)!==file||!owned(file,s,true))
     throw Error('AgentPass 记录路径或访问权限异常，未修改文件');
   return s;
 }

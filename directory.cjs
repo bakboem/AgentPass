@@ -1,4 +1,5 @@
 'use strict';
+const {windows,owned,permittedRoot,claudePath,python}=require('./platform.cjs');
 const fs=require('node:fs');
 const codex=require('./codex-commands.cjs');
 const {ledgerPath}=require('./storage.cjs');
@@ -28,15 +29,14 @@ function stat(file){
 function safeFile(file){
   const s=stat(file);
   if(!s)return null;
-  if(!s.isFile()||s.nlink!==1||s.uid!==process.getuid()||s.size>1048576||fs.realpathSync(file)!==file)
+  if(!s.isFile()||s.nlink!==1||s.size>1048576||fs.realpathSync(file)!==file||!owned(file,s))
     throw Error('配置必须是本人拥有的普通文件，且不能是链接');
   return new TextDecoder('utf8',{fatal:true}).decode(fs.readFileSync(file));
 }
 function validateRoot(value,home){
-  if(typeof value!=='string'||!path.isAbsolute(value)||value.length>1024||/[\x00-\x1f\x7f*?(){}\[\]\\!\u202a-\u202e\u2066-\u2069]/.test(value))throw Error('请填写不含通配符、括号或控制字符的绝对目录');
+  if(typeof value!=='string'||!path.isAbsolute(value)||value.length>1024||/[\x00-\x1f\x7f*?(){}\[\]\\!\u202a-\u202e\u2066-\u2069]/.test(windows?value.replaceAll('\\','/'):value))throw Error('请填写不含通配符、括号或控制字符的绝对目录');
   const root=path.resolve(value);
-  const rel=path.relative(home,root);
-  if(!rel||rel.startsWith('../')||rel==='..'||rel==='Library'||rel.startsWith('Library/')||rel.split('/').some(p=>p.startsWith('.')))
+  if(!permittedRoot(value,home))
     throw Error('请选择个人主目录下的独立项目，不能选择主目录、隐藏目录或 Library');
   if(fs.realpathSync(root)!==root||!fs.statSync(root).isDirectory())throw Error('请选择真实目录，不能使用符号链接');
   return root;
@@ -57,7 +57,7 @@ function codexRules(root,writes){
 function checkToml(text,original){
   const script='import sys,tomllib\nd=tomllib.loads(sys.stdin.read())\n'+(original?
     'assert not (set(d) & {"default_permissions","permissions","sandbox_mode","sandbox_workspace_write"})':'');
-  try{execFileSync('python3',['-I','-c',script],{input:text,stdio:['pipe','ignore','ignore'],timeout:2500});}
+  try{execFileSync(python(),['-I','-X','utf8','-c',script],{input:text,stdio:['pipe','ignore','ignore'],timeout:2500});}
   catch{throw Error('Codex 项目已配置沙箱、TOML 无效或缺少 Python 3.11+，不覆盖原配置');}
 }
 function buildPolicy(agent,root,level,allowScripts,project){
@@ -78,7 +78,7 @@ function buildPolicy(agent,root,level,allowScripts,project){
       commands.push('npm test','npm run lint','npm run build');
       notes.push('npm 脚本可执行项目作者定义的任意代码，包括生命周期脚本，可能联网或写入目录外。仅对可信项目勾选。');
     }
-    rules=['Read(/'+root+'/**)',...writes.map(d=>'Edit(/'+d+'/**)'),...commands.map(c=>'Bash('+c+')')];
+    rules=['Read(/'+claudePath(root)+'/**)',...writes.map(d=>'Edit(/'+claudePath(d)+'/**)'),...commands.map(c=>'Bash('+c+')')];
     notes.push('命令仅按文本匹配，在加载该项目配置的会话中有效，无法限定命令的实际工作路径。文件规则锚定绝对路径。');
     notes.push('项目本地配置可能被 Git 收录，请检查忽略规则。');
   }else if(agent==='agy'){
@@ -160,7 +160,7 @@ function directoryStore(home=os.homedir(),confirm=confirmNative){
     if(!Array.isArray(excluded)||excluded.some(rule=>!choices.includes(rule)))throw Error('可选规则已变化，请重新选择方案');
     if(excluded.length){
       policy.writes=policy.writes.filter(dir=>!excluded.includes(agent==='agy'?'write_file('+dir+')':
-        agent==='claude'?'Edit(/'+dir+'/**)':dir));
+        agent==='claude'?'Edit(/'+claudePath(dir)+'/**)':dir));
       policy.rules=agent==='codex'?codexRules(root,policy.writes):choices.filter(rule=>!excluded.includes(rule));
     }
     const groups=agent==='claude'&&!undo?gitGroups.slice(0,level==='strict'?1:gitGroups.length):[];
@@ -184,7 +184,7 @@ function directoryStore(home=os.homedir(),confirm=confirmNative){
       throw Error('权限模式或所选规则无效');
     const same=rule=>prev?.owned.includes(rule)&&actionOf(prior,rule)===actionOf(modes,rule);
     if(agent==='claude'){
-      policy.writes=writes.filter(d=>actionOf(modes,'Edit(/'+d+'/**)')==='allow');
+      policy.writes=writes.filter(d=>actionOf(modes,'Edit(/'+claudePath(d)+'/**)')==='allow');
       notes[0]='禁止优先于每次询问，每次询问优先于允许。移除限制后，其他规则或默认行为可能重新生效。';
     }
     const gitOptions=groups.map(g=>({...g,covered:[]}));
@@ -282,7 +282,7 @@ function directoryStore(home=os.homedir(),confirm=confirmNative){
       if(view.blocked.length)throw Error('请先核对已有审批规则');
       if(!view.changed)throw Error('规则已存在，无需重复授权');
       const t=key=>messageFor(data.language,key);
-      const describe=rule=>rule.split(view.root+'/').join('./').split(view.root).join('.');
+      const describe=rule=>rule.split(claudePath(view.root)+'/').join('./').split(view.root+path.sep).join('./').split(view.root).join('.');
       const describeAction=(rule,map)=>view.agent==='codex'&&Object.hasOwn(map,rule)?
         t(actions[map[rule]])+t(' · 命令前缀 ')+rule:(view.agent==='claude'?t(actions[actionOf(map,rule)])+' · ':'')+describe(rule);
       const relaxes=view.remove.some(r=>actionOf(view.prior,r)!=='allow'&&view.modes[r]!=='deny');
@@ -348,7 +348,7 @@ function directoryStore(home=os.homedir(),confirm=confirmNative){
         const fileAccess=(dir,write)=>{
           if(agent==='codex')return exact(JSON.stringify(dir)+' = "'+(write?'write':'read')+'"');
           if(agent==='agy')return exact((write?'write':'read')+'_file('+dir+')');
-          return exact((write?'Edit':'Read')+'(/'+dir+'/**)');
+          return exact((write?'Edit':'Read')+'(/'+claudePath(dir)+'/**)');
         };
         const access=[fileAccess(root,false),...view.writes.map(d=>fileAccess(d,true))];
         return {agent,access,folders:view.project.folders,previous:view.previous};

@@ -1,4 +1,5 @@
 'use strict';
+const {windows,pickFolder}=require('./platform.cjs');
 const http=require('node:http');
 const fs=require('node:fs');
 const path=require('node:path');
@@ -48,6 +49,7 @@ function createServer(scan=discover,now=Date.now,directories=directoryStore(),ap
         if(choosing)throw Error('请先完成目录选择');
         choosing=true;
         try{
+          if(windows)return send(await pickFolder());
           const pick=await run('/usr/bin/osascript',['-e',data.language==='en'?'POSIX path of (choose folder with prompt "Choose a project folder. This does not grant access.")':'POSIX path of (choose folder with prompt "选择项目目录，不会自动授权")'],{timeout:90000});
           return send(pick.stdout.replace(/\n$/,'').replace(/\/$/,''));
         }catch(e){if(e.stderr?.includes('-128'))return send(null);throw Error('请手动输入项目路径');}
@@ -59,13 +61,14 @@ function createServer(scan=discover,now=Date.now,directories=directoryStore(),ap
       const rows=await scan();
       const find=id=>rows.find(r=>r.id===id);
       if(req.url==='/launch-mode'){
+        if(windows)return send({mode:null});
         const r=find(data.id);
         if(!r)throw Error('进程已变化，请刷新');
         return send(await checkLaunch(r));
       }
       if(req.url==='/state'){
         const runtimes=new Map(rows.map(row=>[row.id,sessionInfo(row)]));
-        if(scan===discover){
+        if(scan===discover&&!windows){
           const live=await liveSessions(rows,runtimes);
           for(const [id,sessions] of live)runtimes.get(id).sessions=sessions;
         }
@@ -73,7 +76,7 @@ function createServer(scan=discover,now=Date.now,directories=directoryStore(),ap
         const belongs=(r,root)=>r.root===root||sessionRoots(r).includes(root);
         const records=directories.list();
         const roots=[...new Set([...records.map(x=>x.root),...rows.map(x=>x.root),...rows.flatMap(sessionRoots)]
-          .filter(x=>x?.startsWith('/')))];
+          .filter(x=>typeof x==='string'&&path.isAbsolute(x)))];
         if(data.scope&&!roots.includes(data.scope)){
           try{if(directories.validate(data.scope)===data.scope)roots.push(data.scope);}catch{}
         }
@@ -92,7 +95,7 @@ function createServer(scan=discover,now=Date.now,directories=directoryStore(),ap
           return {...publicRow,runtime};
         });
         for(const row of agents)Object.assign(row.runtime,cardScope(row,agents));
-        const claudeFolder=scan===discover&&scope?claudeFolderStatus(scope,agents):null;
+        const claudeFolder=scan===discover&&!windows&&scope?claudeFolderStatus(scope,agents):null;
         const directoriesInScope=records.filter(entry=>entry.root===scope);
         const cliState=cli.inspect(rows,records);
         cliState.targets=cliState.targets.filter(target=>target.root===scope);

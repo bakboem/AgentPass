@@ -1,8 +1,10 @@
 'use strict';
+const {windows,confirmWindows}=require('./platform.cjs');
 const {execFile}=require('node:child_process');
 const {promisify}=require('node:util');
 
 async function confirmNative(message,language){
+  if(windows)return confirmWindows(message);
   // No request data is interpolated into AppleScript. Only a local Yes can commit.
   const script='on run argv\nset answer to display dialog (item 1 of argv) with title "AgentPass · 权限管理" buttons {"取消", "Yes"} default button "取消" cancel button "取消" with icon caution giving up after 90\nreturn button returned of answer\nend run';
   try{

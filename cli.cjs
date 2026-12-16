@@ -1,4 +1,5 @@
 'use strict';
+const {windows,shell,readInput}=require('./platform.cjs');
 const fs=require('node:fs');
 const path=require('node:path');
 const os=require('node:os');
@@ -16,10 +17,10 @@ function locate(home=os.homedir(),search=process.env.PATH||''){
   for(const agent of agents){
     for(const dir of paths){
       if(!path.isAbsolute(dir)||unsafe.test(dir))continue;
-      const bin=path.join(dir,agent);
+      const bin=path.join(dir,windows?agent+'.exe':agent);
       try{
         const real=fs.realpathSync(bin),s=fs.statSync(real);
-        if(unsafe.test(real)||!s.isFile()||![0,process.getuid()].includes(s.uid)||(s.mode&0o022))continue;
+        if(unsafe.test(real)||!s.isFile()||(windows?real!==bin:(![0,process.getuid()].includes(s.uid)||(s.mode&0o022))))continue;
         fs.accessSync(real,fs.constants.X_OK);
         found[agent]={bin,real,identity:[s.dev,s.ino,s.size,s.mtimeMs]};
         break;
@@ -29,6 +30,8 @@ function locate(home=os.homedir(),search=process.env.PATH||''){
   return found;
 }
 async function openTerminal({bin,root}){
+  if(windows)return shell(`$job=${readInput} | ConvertFrom-Json
+    Start-Process -FilePath $job.bin -WorkingDirectory $job.root`,JSON.stringify({bin,root}),12000);
   const script=`on run argv
     set cmd to "cd -- " & quoted form of (item 1 of argv) & " && " & quoted form of (item 2 of argv)
     tell application id "com.apple.Terminal"

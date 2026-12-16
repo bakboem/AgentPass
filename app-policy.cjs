@@ -1,4 +1,5 @@
 'use strict';
+const {windows,owned}=require('./platform.cjs');
 const fs=require('node:fs');
 const path=require('node:path');
 const {fileURLToPath}=require('node:url');
@@ -31,8 +32,7 @@ const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const invalid=()=>{throw Error('无法识别 App 权限格式，请在 Settings → Projects 核对');};
 function read(file){
   const s=fs.lstatSync(file);
-  if(!s.isFile()||s.nlink!==1||s.size>2000000||s.uid!==process.getuid()||
-    s.mode&0o022||fs.realpathSync(file)!==file)throw Error('配置路径或文件权限异常');
+  if(!s.isFile()||s.nlink!==1||s.size>2000000||fs.realpathSync(file)!==file||!owned(file,s)||(!windows&&(s.mode&0o022)))throw Error('配置路径或文件权限异常');
   const raw=fs.readFileSync(file,'utf8');
   let data;
   try{data=JSON.parse(raw);}catch{invalid();}

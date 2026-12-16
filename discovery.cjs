@@ -1,4 +1,5 @@
 'use strict';
+const {windows,windowsProcesses}=require('./platform.cjs');
 const {promisify}=require('node:util');
 const run=promisify(require('node:child_process').execFile);
 const os=require('node:os');
@@ -53,6 +54,7 @@ async function workingDirectories(rows){
   return result.stdout;
 }
 async function discover(){
+  if(windows)return snapshot(await windowsProcesses(),'');
   const options={timeout:3000,maxBuffer:4*1024*1024,env:{LC_ALL:'C',TZ:'UTC',PATH:'/usr/bin:/bin:/usr/sbin'}};
   const ps=await run('/bin/ps',['-U',String(process.getuid()),'-o','pid=,stat=,lstart=,comm='],options);
   const rows=candidates(ps.stdout);

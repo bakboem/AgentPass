@@ -1,0 +1,37 @@
+name: Windows compatibility
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check installation, API and isolated permissions
+        run: node --test platform.test.cjs
+      - name: Start and reuse AgentPass through the installed skill
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          node install-skill.cjs
+          if ($LASTEXITCODE) { throw 'Install failed' }
+          $helper = "$HOME/.agents/skills/agentpass/scripts/agentpass.cjs"
+          node $helper start
+          if ($LASTEXITCODE) { throw 'Local startup failed' }
+          $project = New-Item -Type Directory -Path "$HOME/AgentPass Smoke"
+          node $helper status $project.FullName
+          if ($LASTEXITCODE) { throw 'Status failed' }
+          node $helper preview $project.FullName codex strict
+          if ($LASTEXITCODE) { throw 'Preview failed' }

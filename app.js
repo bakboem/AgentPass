@@ -38,7 +38,7 @@ async function api(route,body={}){
 let scope='',projectConfig={};
 const userName=agent=>agent==='agy'?'Antigravity CLI':names[agent];
 async function revokeDirectory(id){
-  toast(translate('请查看 macOS 确认框。点 Yes 后才会修改配置。'));
+  toast(translate('请查看系统确认框。确认后才会修改配置。'));
   try{
     const result=await api('directory-undo',{id});
     toast(result.cancelled?translate('已取消，配置未修改'):translate('目录授权已撤销')+(result.reloadHint?translate('。')+translate(result.reloadHint):''));
@@ -120,7 +120,7 @@ function directoryLinks(client){
   if(!roots.size)list.append(node('small',client.runtime.sessions.some(s=>s.directoryUnavailable)?translate('会话目录读取失败，等待重试'):translate('暂未识别目录')));
   for(const [root,refs] of roots){
     const link=button('',()=>changeScope(root));
-    const name=root.split('/').pop();
+    const name=root.split(/[\\/]/).pop();
     const bridged=client.runtime.sessions.find(s=>s.bridge&&s.roots?.includes(root));
     const source=bridged?.shellRoots?.includes(root)?translate('运行中的终端目录'):
       bridged?.appRoot===root?translate('App 会话目录'):bridged?translate('本地桥接目录'):refs.length?translate('会话目录'):translate('进程目录');
@@ -781,7 +781,7 @@ function updateVerification(){
   $('verifyStart').hidden=!count;
   $('verifyStart').disabled=starting;
   $('verifyStart').textContent=translate('请求启动 ')+count+translate(' 个 CLI');
-  $('verifyNote').textContent=count?translate('只在可信项目中启动。CLI 可能运行项目钩子，或请求登录、钥匙串和终端自动化权限。下一步需在 macOS 确认。'):translate('没有选中待启动的 CLI。');
+  $('verifyNote').textContent=count?translate('只在可信项目中启动。CLI 可能运行项目钩子，或请求登录、钥匙串和终端自动化权限。下一步需在系统弹窗中确认。'):translate('没有选中待启动的 CLI。');
 }
 function verify(entry=null,mode='all'){
   if(starting||$('verification').open)return;
@@ -886,7 +886,7 @@ function renderList(){
   list.replaceChildren(...matches.map(({root,registered})=>{
     const row=button('',()=>changeScope(root));row.className='directoryGrid directoryRow';
     const folder=node('span','','folderName'),path=node('span','','folderText');
-    path.append(node('b',root.split('/').pop()),node('small',root));
+    path.append(node('b',root.split(/[\\/]/).pop()),node('small',root));
     folder.append(glyph('folder'),path);folder.title=root;
     const agents=node('span','','vendorList');
     for(const agent of vendors){
@@ -915,7 +915,7 @@ function showScope(data){
   document.querySelector('.scopeLine').hidden=!!scope;
   $('browser').hidden=!!scope;
   if(!scope)renderList();
-  $('projectName').textContent=scope.split('/').pop();
+  $('projectName').textContent=scope.split(/[\\/]/).pop();
   const selector=$('projectScope');
   const options=data.scopes.map(x=>{
     const suffix=[x.root===scope&&!x.registered&&!x.active?translate('已选择'):'',x.registered?translate('已登记'):'',x.active?x.active+translate(' 个在线进程'):''].filter(Boolean).join(' · ');
