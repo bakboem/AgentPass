@@ -1,6 +1,6 @@
 'use strict';
-let language='zh-CN';
-try { if(localStorage.getItem('agentpass.language')==='en')language='en'; } catch {}
+let language='en';
+try { if(localStorage.getItem('agentpass.language')==='zh-CN')language='zh-CN'; } catch {}
 function translate(key){
   if(language!=='en'||!key)return key;
   if(Object.hasOwn(english,key))return english[key];
