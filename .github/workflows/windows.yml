@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Check installation, API and isolated permissions
-        run: node --test platform.test.cjs
+        run: node --test platform.test.cjs audit.test.cjs
       - name: Start and reuse AgentPass through the installed skill
         shell: pwsh
         run: |

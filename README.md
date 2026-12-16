@@ -59,12 +59,15 @@ Use a standard user account, Windows PowerShell 5.1 and a local project under yo
 
 Open **Revoke access** to review managed projects, including offline ones. Filter by path or provider, select one or more entries, and review the impact. Each change requires system confirmation. Canceling or encountering an error stops the batch and preserves completed changes.
 
-Only verified AgentPass rules are eligible. Removing an ask, deny or sandbox rule can **increase access**. Check parent folders, global settings and App trust separately. Existing threads may retain previous permissions. For Codex, verify in a new thread.
+Choose **Global audit** to include native trust and permission records. Filter for missing folders, parent coverage, unknown activity, or no observed thread updates for 30, 60 or 90 days. The scan reads known local settings and thread metadata, including archived Codex threads. History alone does not establish permission. Results are partial and never trigger automatic cleanup.
+
+After confirmation, the audit can remove exact Claude user or Antigravity CLI folder allows and change supported Codex project trust entries to `untrusted`. This can disable project restrictions and does not block file access. Other records include instructions for review in the client. The center saves removed rules or previous trust settings in `~/.agentpass/revoked-*.json` for manual recovery.
+Removing an ask, deny or sandbox rule can **increase access**. Check parent folders, global settings and App trust separately. Existing threads may retain previous permissions. For Codex, verify in a new thread.
 
 ## Local data and security
 
 - Default checks are read-only. AgentPass does not dispatch tasks or read conversations. You can request an interactive CLI launch in Terminal.
-- Rules go into client configuration files. AgentPass stores verification and rollback records in `~/.agentpass/`. Revocation targets only the rules it manages.
+- Rules go into client configuration files. AgentPass stores verification and rollback records in `~/.agentpass/`.
 - The service binds to `127.0.0.1` without local user authentication. Run only on a trusted single-user computer. Do not forward the port.
 - The public build includes generic client icons. To customize them locally, use images you have rights to at `icons/agy.png`, `icons/claude.png` and `icons/codex.png`.
 

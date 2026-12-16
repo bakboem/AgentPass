@@ -322,6 +322,7 @@ function directoryStore(home=os.homedir(),confirm=confirmNative){
         changes.push(p.commandChange);
       }
       // Recheck each target and compensate earlier writes if a later file fails.
+      if(undo&&data.revision)require('./storage.cjs').backup(home,{managed:p.all.find(r=>r.id===data.id)});
       const committed=[];
       try{
         for(const change of changes){
@@ -371,6 +372,40 @@ function directoryStore(home=os.homedir(),confirm=confirmNative){
       }catch{return {agent,reason:'配置无法核实或已有其他沙箱'};}
     });
   }
-  return {validate:value=>validateRoot(value,home),list,recovery,preview:data=>plan(data).view,apply,compare};
+  async function nativeUndo(data){
+    if(busy)throw Error('请先处理当前目录申请');
+    busy=true;
+    try{
+      if(data.agent==='codex'){
+        const audit=require('./audit.cjs');
+        const {root,raw,next,file}=await audit.codexPlan(home,data);
+        const title=data.language==='en'?'Change Codex project trust from trusted to untrusted? Project restrictions may stop loading. This does not block file access.':'将 Codex 项目信任从 trusted 改为 untrusted？项目限制可能停止加载，仍可能访问文件。';
+        if(!await confirm([title,root,file].join('\n'),data.language))return {cancelled:true};
+        if(audit.read(file)!==raw)throw Error('配置已变化');
+        require('./storage.cjs').backup(home,{agent:'codex',root,file,trust_level:'trusted'});
+        if(audit.read(file)!==raw)throw Error('配置已变化');
+        write(file,next);
+        if(audit.read(file)!==next)throw Error('配置已变化');
+        return {ok:true};
+      }
+      const plan=()=>require('./audit.cjs').planNative(home,records(),data);
+      const before=plan();
+      const title=data.language==='en'?'Remove these user-level allows across projects? A rule backup will be saved in ~/.agentpass.':'移除以下跨项目的用户级允许规则？规则备份将保存至 ~/.agentpass。';
+      if(!await confirm([title,names[data.agent],before.root,before.file,...before.rules].join('\n'),data.language))return {cancelled:true};
+      const current=plan();
+      if(current.raw!==before.raw)throw Error('配置已变化');
+      const {file,root,rules}=current;
+      const permissions=current.data.permissions;
+      permissions.allow=permissions.allow.filter(r=>!rules.includes(r));
+      require('./storage.cjs').backup(home,{agent:data.agent,root,file,allow:rules});
+      if(require('./audit.cjs').read(file)!==before.raw)throw Error('配置已变化');
+      const next=JSON.stringify(current.data,null,2)+'\n';
+      write(file,next);
+      if(require('./audit.cjs').read(file)!==next)throw Error('配置已变化');
+      return {ok:true};
+    }finally{busy=false;}
+  }
+  const audit=items=>require('./audit.cjs').audit(home,records(),items);
+  return {validate:value=>validateRoot(value,home),list,recovery,audit,nativeUndo,preview:data=>plan(data).view,apply,compare};
 }
 module.exports={directoryStore,validateRoot};

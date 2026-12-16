@@ -37,20 +37,21 @@ function createServer(scan=discover,now=Date.now,directories=directoryStore(),ap
       return res.end(fs.readFileSync(path.join(__dirname,f)));
     }
     if(req.method!=='POST'||req.headers.origin!=='http://'+host||req.headers['content-type']!=='application/json')return send('拒绝访问',403);
-    if(!['/recovery','/app-preview','/app-apply','/app-undo','/cli-start','/state','/launch-mode','/directory-preview','/directory-compare','/directory-apply','/directory-undo','/choose-folder'].includes(req.url))return send('未知请求',404);
+    if(!['/audit-undo','/recovery','/app-preview','/app-apply','/app-undo','/cli-start','/state','/launch-mode','/directory-preview','/directory-compare','/directory-apply','/directory-undo','/choose-folder'].includes(req.url))return send('未知请求',404);
     try{
       let raw='';
       req.setEncoding('utf8');
       for await(const chunk of req){raw+=chunk;if(raw.length>800000)throw Error('请求过大');}
       const data=JSON.parse(raw);
+      if(req.url==='/audit-undo')return send(await directories.nativeUndo(data));
       if(req.url==='/recovery'){
         const items=directories.recovery();
         let appUnavailable=false;
         try{
-          const projects=app.recovery(()=>{appUnavailable=true;});
-          return send({items:items.concat(projects),appUnavailable});
-        }
-        catch{return send({items,appUnavailable:true});}
+          items.push(...app.recovery(()=>{appUnavailable=true;}));
+        }catch{appUnavailable=true;}
+        const report=data.audit===true?await directories.audit(items):{items};
+        return send({...report,appUnavailable});
       }
       if(req.url.startsWith('/app-'))return send(await app[req.url.slice(5)](data));
       if(req.url==='/cli-start')return send(await cli.start(data.items,data.language));

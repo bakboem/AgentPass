@@ -45,10 +45,12 @@
 </main>
 <dialog id="recoveryDialog" aria-labelledby="recoveryTitle">
 <div class="row"><h2 id="recoveryTitle">权限回收</h2><span class="badge" id="recoveryCount"></span><span class="spacer"></span><button id="recoveryClose">关闭</button></div>
+<div class="row" id="auditBar"><button id="auditToggle">全局权限审计</button><small id="auditInfo">只读扫描本机已知配置和历史线程目录。线程更新时间不代表最后访问时间。</small></div>
 <p id="recoveryIntro">仅撤销 AgentPass 管理的规则。父目录、全局设置、App 信任和已有线程仍可能保留访问权限。</p>
 <div id="recoveryTools">
 <input type="search" id="recoverySearch" placeholder="搜索目录名称或路径" aria-label="搜索目录名称或路径">
 <select id="recoveryAgent" aria-label="Agent 厂商"><option value="">全部厂商</option><option value="claude">Claude Code</option><option value="codex">Codex</option><option value="agy">Antigravity</option></select>
+<select hidden id="auditFilter" aria-label="权限筛选"><option value="">所有记录</option><option value="native">厂商原生记录</option><option value="missing">目录不存在</option><option value="parent">父目录覆盖</option><option value="unknown">活动未知</option><option value="30">30 天未见更新</option><option value="60">60 天未见更新</option><option value="90">90 天未见更新</option></select>
 <label><input type="checkbox" id="recoveryAll">全选可回收项</label>
 </div>
 <p id="recoveryNotice" role="status"></p>

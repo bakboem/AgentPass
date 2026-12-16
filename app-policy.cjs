@@ -178,6 +178,7 @@ function appPolicy(home=require('node:os').homedir(),confirm=confirmNative){
       current();
       // Avoid rewriting a project with numeric values that JSON would silently round.
       JSON.parse(project.raw,(_,v)=>{if(typeof v==='number'&&!Number.isSafeInteger(v))invalid();return v;});
+      if(undo)require('./storage.cjs').backup(home,{agent:'Antigravity App',root:view.root,commands:previous,preset:view.preset});
       const prior=view.presetManaged?original:settings?.permissionPreset??null;
       if(changing){
         if(requested==='inherit')delete settings.permissionPreset;

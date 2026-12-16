@@ -373,3 +373,10 @@ html[lang=en] .groupHead label{min-width:125px}
 #recoverySelected{font-size:13px;color:var(--sub)}
 @media(max-width:900px){.navLabel{display:none}#recoveryOpen span{display:none}}
 @media(max-width:500px){#recoveryDialog{padding:14px}#recoverySearch{flex-basis:100%}.recoveryItem{padding:12px;gap:8px}.recoveryItem .icon{display:none}#recoveryTools{font-size:12px}nav strong{font-size:15px}}
+#auditBar{gap:12px;background:#f4f3ff;padding:10px 12px;border-radius:12px}
+#auditToggle{flex:none;color:var(--accent);font-weight:650}
+#auditInfo,.auditTime,.auditHelp{font-size:12px;color:var(--sub);line-height:1.5}
+.auditHelp,.auditTime{display:block;margin-top:4px}
+.auditHelp{color:#435277}
+#recoveryDialog[open]{max-height:92dvh}
+@media(max-width:560px){#auditInfo{display:none}#recoveryDialog[open]{gap:8px}#recoveryIntro,#recoveryNotice{font-size:12px}#recoveryTools select{max-width:48%;font-size:12px}#recoveryTools{gap:5px}}

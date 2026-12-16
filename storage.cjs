@@ -37,4 +37,11 @@ function ledgerPath(home,name){
   }else if(current&&current.nlink!==1)throw Error('授权记录不能是硬链接');
   return file;
 }
-module.exports={ledgerPath};
+// Save only removed permissions, never whole client files or credentials.
+function backup(home,entry){
+  const dir=path.join(home,'.agentpass');
+  if(!privatePath(dir,true))throw Error('配置路径或文件权限异常');
+  const file=path.join(dir,'revoked-'+Date.now()+'-'+require('node:crypto').randomUUID()+'.json');
+  fs.writeFileSync(file,JSON.stringify({...entry,savedAt:new Date().toISOString()},null,2)+'\n',{flag:'wx',mode:0o600});
+}
+module.exports={ledgerPath,backup};
