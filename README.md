@@ -1,23 +1,38 @@
 <p align="center"><img src="assets/agentpass-shield.svg" width="88" alt="AgentPass"></p>
-<h1 align="center">AgentPass</h1>
-<p align="center"><strong>Find old folder grants across Claude Code, Codex and Antigravity. Revoke them in batches.</strong></p>
+<h1 align="center">Do you know which projects your AI agents can still access?</h1>
+<p align="center"><strong>AgentPass</strong> helps you audit folder permissions across Claude Code, Codex and Antigravity and revoke grants in batches.</p>
 <p align="center"><b>English</b>　·　<a href="README.zh-CN.md">简体中文</a></p>
 <p align="center"><a href="#global-audit-and-revocation">Global audit and revocation</a>　·　<a href="#quick-start">Quick start</a>　·　<a href="#configure-access">Configure access</a>　·　<a href="#local-data-and-security">Security</a>　·　<a href="LICENSE">MIT</a></p>
 
 ## Global audit and revocation
 
-Deleted a project folder? Its trust record may still be there. Open **Revoke access → Global audit** to check AgentPass rules alongside native client records, including grants that predate AgentPass.
+The project shipped, but the code is still on your laptop. You might remember giving Claude access and forget that Codex also trusts the folder, or that a parent folder has its own grant.
 
-<p align="center"><img src="assets/audit-en.png" width="760" alt="Global audit filtered to missing folders, with eligible entries selected and others marked for review in the client. Paths redacted."></p>
+### See where access comes from
 
-*Live capture with paths redacted. The missing folder filter found seven records, three eligible for selection. Multiple clients can have records for the same folder.*
+Open **Revoke access → Global audit** and filter by project path or provider. Review AgentPass rules alongside native client records, including grants that predate AgentPass. Choose **Parent coverage** to find folders that may still provide access after you revoke a project's own rules.
 
-1. **Find old grants.** Filter by path, provider, missing folders or parent coverage. Look for folders with no observed thread updates in 30, 60 or 90 days. Unknown activity has its own filter.
-2. **Review the batch.** Revoke managed rules, remove explicit folder allows from Claude user settings or Antigravity CLI, or withdraw supported Codex project trust. Follow the instructions on entries marked **Review in client**.
+<p align="center"><img src="assets/global-audit-en.png" width="760" alt="Global audit showing managed Claude Code rules, desktop trust records and parent folder warnings. Paths redacted."></p>
+
+*Live capture with paths redacted. One project can have several records. Even after selecting a managed rule, check desktop trust separately in the client.*
+
+### Revoke grants you no longer need
+
+1. **Choose projects.** Start with completed or paused work. Filter for folders with no observed thread updates in 30, 60 or 90 days. Unknown activity has a separate filter.
+2. **Review the batch.** Select managed rules to revoke. You can also remove explicit folder allows from Claude user settings or Antigravity CLI, or withdraw supported Codex project trust. Follow the instructions on entries marked **Review in client**.
 3. **Confirm each change.** AgentPass backs up the relevant rules or trust values to `~/.agentpass/revoked-*.json` for manual recovery. Canceling or encountering an error stops the batch and preserves completed changes.
 
 > [!IMPORTANT]
-> The read-only scan covers known settings and thread metadata, including archived Codex threads. It never triggers automatic cleanup. History alone does not prove current access. Setting Codex trust to `untrusted` can disable project restrictions. Removing deny or ask rules can also increase access. Check parent folders, global settings and App trust, then verify in a new thread.
+> The read-only audit scans known settings and thread metadata, including archived Codex threads. Records alone cannot prove current access. Thread updates do not measure last access. Setting Codex trust to `untrusted` can disable project restrictions, and removing deny or ask rules can increase access. Check global settings and verify in a new thread.
+
+<details>
+<summary>Optional cleanup for missing folders</summary>
+
+Select **Missing folder** to review records for moved or deleted projects. Check for temporarily disconnected drives before removing anything. AgentPass never cleans up records automatically.
+
+<img src="assets/audit-en.png" width="680" alt="Missing folder filter with local paths redacted.">
+
+</details>
 
 ## Quick start
 
