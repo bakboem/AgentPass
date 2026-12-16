@@ -23,7 +23,7 @@ function createServer(scan=discover,now=Date.now,directories=directoryStore(),ap
       res.end(JSON.stringify(data));
     }
     if(req.headers.host!==host)return send('拒绝访问',403);
-    const files={'/':'index.html','/assets/agentpass.svg':'assets/agentpass.svg','/messages.js':'messages.js','/i18n.js':'i18n.js','/app.js':'app.js','/style.css':'style.css',
+    const files={'/':'index.html','/assets/agentpass.svg':'assets/agentpass-shield.svg','/assets/agentpass-shield.svg':'assets/agentpass-shield.svg','/messages.js':'messages.js','/i18n.js':'i18n.js','/app.js':'app.js','/style.css':'style.css',
       '/icons/agy.png':'icons/agy.png','/icons/claude.png':'icons/claude.png','/icons/codex.png':'icons/codex.png'};
     if(req.method==='GET'&&Object.hasOwn(files,req.url)){
       const f=files[req.url];

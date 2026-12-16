@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 100" fill="none">
+  <title>AgentPass</title>
+  <defs>
+    <linearGradient id="shield" x1="15" y1="8" x2="80" y2="90" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7875ff"/><stop offset=".5" stop-color="#5143eb"/><stop offset="1" stop-color="#3421ab"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#shield)" d="M44 3q4-1.6 8 0l35 13q4 1.5 4 6v21q0 33-39 53-4 2-8 0Q5 76 5 43V22q0-4.5 4-6Z"/>
+  <path fill="#fff" opacity=".08" d="M48 2v96Q5 76 5 43V22q0-4.5 4-6L44 3Z"/>
+  <path d="M48 23v10" stroke="#fff" stroke-width="5"/>
+  <circle cx="48" cy="21" r="5.5" fill="#76ffe2"/>
+  <rect x="15" y="42" width="66" height="15" rx="5" fill="#76ffe2"/>
+  <rect x="20" y="30" width="56" height="40" rx="15" fill="white"/>
+  <rect x="26" y="37" width="44" height="26" rx="10" fill="#211651"/>
+  <path d="M38 46v6m20-6v6" stroke="#76ffe2" stroke-width="6" stroke-linecap="round"/>
+  <path d="M44 55q4 4 8 0" stroke="white" stroke-width="3" stroke-linecap="round"/>
+</svg>

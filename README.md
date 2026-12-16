@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/agentpass.svg" width="88" alt="AgentPass"></p>
+<p align="center"><img src="assets/agentpass-shield.svg" width="88" alt="AgentPass"></p>
 <h1 align="center">AgentPass</h1>
 <p align="center"><strong>在 Mac 上按项目目录管理 Claude Code、Codex 和 Antigravity 的权限。</strong></p>
 <p align="center"><b>简体中文</b>　·　<a href="README.en.md">English</a></p>

@@ -128,7 +128,7 @@ test('console serves local branding and language resources before app initializa
   const html=await (await fetch(base)).text();
   assert.match(html,/id="language"/);
   assert.match(html,/src="i18n.js"[\s\S]*src="app.js"/);
-  for(const resource of ['assets/agentpass.svg','messages.js','i18n.js','icons/agy.png','icons/claude.png','icons/codex.png']){
+  for(const resource of ['assets/agentpass-shield.svg','messages.js','i18n.js','icons/agy.png','icons/claude.png','icons/codex.png']){
     const response=await fetch(base+'/'+resource);
     assert.equal(response.status,200);
     assert.match(response.headers.get('content-type'),resource.endsWith('.js')?/javascript/:/^image\//);
